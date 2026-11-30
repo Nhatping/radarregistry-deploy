@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Deploy RadarRegistry — BSC Testnet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f6f9; --surface:#ffffff; --surface-2:#eef1f6;
+    --ink:#131a26; --ink-2:#4a5568; --ink-3:#718096;
+    --line:#dde3ec;
+    --gold:#e8a800; --gold-strong:#c78f00; --gold-soft:#fdf3d7;
+    --green:#12805c; --green-soft:#e2f4ec;
+    --red:#c53030; --red-soft:#fdecec;
+    --amber:#975a16; --amber-soft:#fdf0d5;
+    --btn-ink:#1a1405;
+    --shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px -12px rgba(16,24,40,.18);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b1017; --surface:#131a26; --surface-2:#1a2334;
+      --ink:#eef2f8; --ink-2:#a7b3c5; --ink-3:#71809a;
+      --line:#26314a;
+      --gold:#f0b90b; --gold-strong:#f0b90b; --gold-soft:#2b2410;
+      --green:#3ecf9a; --green-soft:#0f2b21;
+      --red:#ff7a72; --red-soft:#33191a;
+      --amber:#f5c04e; --amber-soft:#2e2410;
+      --btn-ink:#191204;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px -12px rgba(0,0,0,.6);
+    }
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg); color:var(--ink);
+    line-height:1.55; padding:20px 16px 48px;
+  }
+  .wrap{max-width:640px;margin:0 auto}
+  header{margin:8px 0 20px}
+  .kicker{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:12.5px;font-weight:600;letter-spacing:.04em;
+    color:var(--gold-strong);text-transform:uppercase;
+  }
+  .kicker .dot{width:8px;height:8px;border-radius:50%;background:var(--gold);flex:none}
+  h1{font-size:30px;line-height:1.2;font-weight:800;letter-spacing:-.01em;margin-top:8px}
+  .sub{color:var(--ink-2);font-size:15.5px;margin-top:8px;max-width:52ch}
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:20px;margin-top:16px;
+  }
+  .card h2{font-size:17px;font-weight:700;display:flex;align-items:center;gap:10px}
+  .step-num{
+    width:28px;height:28px;border-radius:9px;flex:none;
+    background:var(--gold-soft);color:var(--gold-strong);
+    display:inline-flex;align-items:center;justify-content:center;
+    font-size:14px;font-weight:800;
+  }
+  .card p.desc{color:var(--ink-2);font-size:14.5px;margin-top:8px}
+  .btn{
+    appearance:none;border:0;cursor:pointer;width:100%;
+    min-height:52px;padding:13px 20px;border-radius:12px;
+    font-family:inherit;font-size:16px;font-weight:700;
+    display:inline-flex;align-items:center;justify-content:center;gap:10px;
+    transition:filter .15s ease,opacity .15s ease;
+  }
+  .btn:active{filter:brightness(.94)}
+  .btn-gold{background:var(--gold);color:var(--btn-ink)}
+  .btn-ghost{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .btn-row{margin-top:16px}
+  .rows{margin-top:14px;border-top:1px solid var(--line)}
+  .row{
+    display:flex;justify-content:space-between;align-items:flex-start;gap:16px;
+    padding:11px 0;border-bottom:1px solid var(--line);
+  }
+  .row:last-child{border-bottom:0}
+  .row .k{color:var(--ink-3);font-size:13.5px;font-weight:500;flex:none;padding-top:1px}
+  .row .v{font-size:14.5px;font-weight:600;text-align:right;word-break:break-all}
+  .row .v.plain{font-weight:500;color:var(--ink-2)}
+  .mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;font-weight:400}
+  .badge{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;
+  }
+  .badge-ok{background:var(--green-soft);color:var(--green)}
+  .badge-bad{background:var(--red-soft);color:var(--red)}
+  .badge-wait{background:var(--surface-2);color:var(--ink-2)}
+  .alert{
+    border-radius:12px;padding:14px 16px;margin-top:16px;font-size:14.5px;
+    display:none;
+  }
+  .alert.show{display:block}
+  .alert-red{background:var(--red-soft);color:var(--red);border:1px solid var(--red)}
+  .alert-amber{background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber)}
+  .alert .btn{margin-top:12px}
+  .alert strong{font-weight:700}
+  .short-link-box{
+    margin-top:12px;background:var(--surface);border:1px solid var(--line);
+    border-radius:10px;padding:12px 14px;
+  }
+  .short-link-label{font-size:12.5px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em}
+  .short-link-row{display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap}
+  .short-link-url{
+    font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:17px;font-weight:600;color:var(--ink);word-break:break-all;flex:1 1 200px;
+  }
+  .alert .howto{margin-top:12px}
+  .status{
+    margin-top:14px;font-size:14.5px;color:var(--ink-2);
+    background:var(--surface-2);border-radius:10px;padding:12px 14px;display:none;
+  }
+  .status.show{display:block}
+  .status.err{color:var(--red)}
+  .status.ok{color:var(--green);font-weight:600}
+  .spinner{
+    width:16px;height:16px;flex:none;border-radius:50%;
+    border:2.5px solid rgba(0,0,0,.18);border-top-color:currentColor;
+    animation:spin .7s linear infinite;display:none;
+  }
+  .busy .spinner{display:inline-block}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion: reduce){.spinner{animation:none}}
+  .copy-btn{
+    appearance:none;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);
+    font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;
+    min-height:36px;padding:6px 12px;border-radius:8px;flex:none;
+  }
+  .value-with-copy{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+  .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .links a{
+    flex:1 1 200px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    background:var(--gold);color:var(--btn-ink);font-weight:700;font-size:15px;
+    border-radius:12px;text-decoration:none;padding:12px 16px;text-align:center;
+  }
+  .links a.secondary{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)}
+  .result{display:none}
+  .result.show{display:block;border-color:var(--green)}
+  .result h2 .step-num{background:var(--green-soft);color:var(--green)}
+  .howto{margin-top:14px;padding-left:20px;color:var(--ink-2);font-size:14.5px}
+  .howto li{margin-top:6px}
+  .foot{color:var(--ink-3);font-size:13px;text-align:center;margin-top:24px;line-height:1.6}
+  .hidden{display:none !important}
+  .lang-switch{
+    display:inline-flex;gap:4px;margin-left:auto;flex:none;
+    background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px;
+  }
+  .lang-switch button{
+    appearance:none;border:0;cursor:pointer;background:transparent;color:var(--ink-2);
+    font-family:inherit;font-size:13px;font-weight:700;padding:6px 14px;border-radius:999px;
+    min-height:34px;
+  }
+  .lang-switch button[aria-pressed="true"]{background:var(--gold);color:var(--btn-ink)}
+  .head-row{display:flex;align-items:center;gap:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="head-row">
+      <span class="kicker"><span class="dot"></span>BSC Testnet · Chain 97</span>
+      <div class="lang-switch" role="group" aria-label="Language / Ngôn ngữ">
+        <button type="button" id="langVi" aria-pressed="true">Tiếng Việt</button>
+        <button type="button" id="langEn" aria-pressed="false">English</button>
+      </div>
+    </div>
+    <h1>Deploy RadarRegistry</h1>
+    <p class="sub" data-i18n="sub">Triển khai contract RadarRegistry lên BSC Testnet chỉ với 2 nút bấm — không cần Remix, không cần đặt tên file, không cần copy-paste code. Bytecode đã biên dịch sẵn được nhúng nguyên văn trong trang này.</p>
+  </header>
+
+  <!-- Cảnh báo khi không có ví -->
+  <div class="alert alert-amber" id="noWallet">
+    <strong data-i18n="noWalletTitle">Chưa thấy ví MetaMask.</strong>
+    <p style="margin-top:6px" data-i18n-html="noWalletBody">Trang này cần mở <strong>trong trình duyệt của app MetaMask</strong> mới thấy ví để ký giao dịch deploy. Đừng mở bằng Chrome — hãy dùng link ngắn dưới đây:</p>
+    <div class="short-link-box">
+      <span class="short-link-label" data-i18n="shortLinkLabel">Link ngắn của trang này</span>
+      <div class="short-link-row">
+        <span class="short-link-url" id="shortLinkText">https://tinyurl.com/2dd9f5oc</span>
+        <button class="copy-btn" type="button" id="btnCopyShort" data-copy="shortLinkText" data-i18n="copy">Sao chép</button>
+      </div>
+    </div>
+    <ol class="howto">
+      <li data-i18n="openStep1">Mở app MetaMask trên điện thoại.</li>
+      <li data-i18n-html="openStep2">Bấm tab <strong>Trình duyệt (Browser)</strong> ở thanh dưới cùng.</li>
+      <li data-i18n-html="openStep3">Gõ link ngắn <strong>https://tinyurl.com/2dd9f5oc</strong> vào thanh địa chỉ rồi mở.</li>
+      <li data-i18n-html="openStep4">Khi trang này mở trong MetaMask, bấm <strong>Kết nối ví</strong> rồi bấm <strong>Deploy</strong>.</li>
+    </ol>
+  </div>
+
+  <!-- Bước 1 -->
+  <section class="card" aria-labelledby="h-step1">
+    <h2 id="h-step1"><span class="step-num">1</span><span data-i18n="step1Title">Kết nối ví</span></h2>
+    <p class="desc" data-i18n="step1Desc">Kết nối ví MetaMask của bạn. Trang chỉ đọc địa chỉ, mạng và số dư — không tự gửi giao dịch nào khi chưa có bạn bấm Deploy.</p>
+    <div class="btn-row">
+      <button class="btn btn-gold" id="btnConnect" type="button">Kết nối ví MetaMask</button>
+    </div>
+    <div class="rows hidden" id="walletInfo">
+      <div class="row"><span class="k" data-i18n="wAddrLabel">Địa chỉ ví</span><span class="v mono" id="wAddr">—</span></div>
+      <div class="row"><span class="k" data-i18n="wNetLabel">Mạng đang dùng</span><span class="v" id="wNet">—</span></div>
+      <div class="row"><span class="k" data-i18n="wNetStatusLabel">Trạng thái mạng</span><span class="v"><span class="badge badge-wait" id="wNetBadge">Chưa kiểm tra</span></span></div>
+      <div class="row"><span class="k" data-i18n="wBalLabel">Số dư</span><span class="v" id="wBal">—</span></div>
+    </div>
+    <div class="alert alert-red" id="wrongNet">
+      <strong data-i18n="wrongNetTitle">Sai mạng — chưa deploy được.</strong>
+      <p style="margin-top:6px" data-i18n-html="wrongNetBody">Ví của bạn đang ở mạng khác. Trang này <strong>chỉ deploy lên BSC Testnet (chain 97)</strong> và sẽ chặn nút Deploy cho đến khi bạn chuyển đúng mạng.</p>
+      <button class="btn btn-ghost" id="btnSwitch" type="button" data-i18n="btnSwitch">Chuyển sang BSC Testnet</button>
+    </div>
+  </section>
+
+  <!-- Bước 2 -->
+  <section class="card" aria-labelledby="h-step2">
+    <h2 id="h-step2"><span class="step-num">2</span><span data-i18n="step2Title">Deploy contract</span></h2>
+    <p class="desc" data-i18n="step2Desc">Bấm Deploy, sau đó xác nhận trong ví MetaMask. Contract được tạo từ đúng bytecode gốc bên dưới, không chỉnh sửa.</p>
+    <div class="rows">
+      <div class="row"><span class="k" data-i18n="gGasLabel">Gas ước tính</span><span class="v plain" id="gGas">—</span></div>
+      <div class="row"><span class="k" data-i18n="gPriceLabel">Giá gas</span><span class="v plain" id="gPrice">—</span></div>
+      <div class="row"><span class="k" data-i18n="gFeeLabel">Phí deploy ước tính</span><span class="v" id="gFee">—</span></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-gold" id="btnDeploy" type="button" disabled><span class="spinner" aria-hidden="true"></span><span id="btnDeployText">Deploy RadarRegistry</span></button>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+  </section>
+
+  <!-- Kết quả -->
+  <section class="card result" id="result" aria-labelledby="h-result">
+    <h2 id="h-result"><span class="step-num">✓</span><span data-i18n="resultTitle">Deploy thành công</span></h2>
+    <div class="rows">
+      <div class="row">
+        <span class="k" data-i18n="rAddrLabel">Địa chỉ contract</span>
+        <span class="value-with-copy"><span class="v mono" id="rAddr">—</span><button class="copy-btn" type="button" data-copy="rAddr" data-i18n="copy">Sao chép</button></span>
+      </div>
+      <div class="row">
+        <span class="k" data-i18n="rTxLabel">Mã giao dịch</span>
+        <span class="value-with-copy"><span class="v mono" id="rTx">—</span><button class="copy-btn" type="button" data-copy="rTx" data-i18n="copy">Sao chép</button></span>
+      </div>
+      <div class="row"><span class="k" data-i18n="rGasLabel">Gas đã dùng</span><span class="v plain" id="rGas">—</span></div>
+    </div>
+    <div class="links">
+      <a id="rLinkAddr" href="#" target="_blank" rel="noopener" data-i18n="linkAddr">Xem contract trên BscScan</a>
+      <a id="rLinkTx" class="secondary" href="#" target="_blank" rel="noopener" data-i18n="linkTx">Xem giao dịch trên BscScan</a>
+    </div>
+    <p class="desc" style="margin-top:14px" data-i18n="resultNote">Gửi lại địa chỉ contract ở trên cho Muse để ghi vào hồ sơ dự án Web3 Radar.</p>
+  </section>
+
+  <!-- Thông tin contract -->
+  <section class="card" aria-labelledby="h-info">
+    <h2 id="h-info" data-i18n="infoTitle">Thông tin contract đã nhúng</h2>
+    <div class="rows">
+      <div class="row"><span class="k" data-i18n="infoName">Tên contract</span><span class="v">RadarRegistry</span></div>
+      <div class="row"><span class="k" data-i18n="infoCompiler">Trình biên dịch</span><span class="v plain">Solidity 0.8.20 · optimizer 200 runs</span></div>
+      <div class="row"><span class="k" data-i18n="infoLen">Độ dài bytecode</span><span class="v" id="infoLenVal">4.716 ký tự hex</span></div>
+      <div class="row"><span class="k" data-i18n="infoHash">Keccak256 của bytecode</span><span class="v mono">0xf58ce1b7eb364677d1d3e34e6dd8abdc4c84b2eab04332bb9b7a9d73edce7ba9</span></div>
+      <div class="row"><span class="k" data-i18n="infoNet">Mạng đích</span><span class="v plain" data-i18n="infoNetVal">BSC Testnet (chain 97) — chỉ testnet</span></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-how">
+    <h2 id="h-how" data-i18n="howTitle">Cách dùng</h2>
+    <ol class="howto">
+      <li data-i18n="how1">Mở app MetaMask → bấm tab Trình duyệt (Browser) → gõ link ngắn https://tinyurl.com/2dd9f5oc vào thanh địa chỉ để mở trang này.</li>
+      <li data-i18n-html="how2">Bấm <strong>Kết nối ví</strong>, chọn đúng ví có 0,3 tBNB.</li>
+      <li data-i18n-html="how3">Nếu báo sai mạng, bấm <strong>Chuyển sang BSC Testnet</strong>.</li>
+      <li data-i18n-html="how4">Bấm <strong>Deploy RadarRegistry</strong> và xác nhận trong ví. Đợi vài giây là xong.</li>
+    </ol>
+  </section>
+
+  <p class="foot" data-i18n="foot">Trang này chỉ deploy lên BSC Testnet bằng tBNB thử nghiệm — không tốn tiền thật, không đụng tới mainnet.</p>
+</div>
+
+<script>
+"use strict";
+/* Bytecode + ABI biên dịch sẵn của RadarRegistry (Solidity 0.8.20, optimizer 200 runs).
+   Nhúng nguyên văn từ contracts/build/RadarRegistry.json — không chỉnh sửa. */
+var BYTECODE = "0x608060405234801561000f575f80fd5b506109198061001d5f395ff3fe608060405234801561000f575f80fd5b5060043610610085575f3560e01c8063801f0f0511610058578063801f0f0514610105578063841b6ccc14610162578063880e8e721461017d57806389bab63814610190575f80fd5b8063173759d614610089578063507f284b146100b257806359b98142146100dd5780636f54d41d146100f2575b5f80fd5b61009c610097366004610782565b6101a6565b6040516100a991906107a2565b60405180910390f35b6100c56100c03660046107ee565b610219565b6040516001600160a01b0390911681526020016100a9565b6100f06100eb366004610782565b61024d565b005b6100f0610100366004610816565b61040e565b61013e610113366004610782565b5f60208190529081526040902080546001820154600283015460039093015460ff9283169391921684565b604080519415158552602085019390935291830152151560608201526080016100a9565b6100c57360b9262456de011f7d15a54cdd8c48baaa8b022f81565b6100f061018b366004610782565b61054b565b610198603281565b6040519081526020016100a9565b6001600160a01b0381165f9081526001602090815260409182902080548351818402810184019094528084526060939283018282801561020d57602002820191905f5260205f20905b81546001600160a01b031681526001909101906020018083116101ef575b50505050509050919050565b6001602052815f5260405f208181548110610232575f80fd5b5f918252602090912001546001600160a01b03169150829050565b6040516370a0823160e01b81523360048201527360b9262456de011f7d15a54cdd8c48baaa8b022f906370a0823190602401602060405180830381865afa15801561029a573d5f803e3d5ffd5b505050506040513d601f19601f820116820180604052508101906102be919061084c565b5f036102dd57604051637508bc2760e11b815260040160405180910390fd5b6001600160a01b0381166103045760405163d92e233d60e01b815260040160405180910390fd5b335f908152600160205260409020805460321161033457604051635390fe5d60e01b815260040160405180910390fd5b5f5b81548110156103af57826001600160a01b031682828154811061035b5761035b610863565b5f918252602090912001546001600160a01b03160361039d57604051638d0702c560e01b81526001600160a01b03841660048201526024015b60405180910390fd5b806103a78161088b565b915050610336565b5080546001810182555f8281526020812090910180546001600160a01b0319166001600160a01b038516908117909155604051909133917ffef737898ec6c4515f79ff81f7d33c93e6727b1dc5de84f9671874a5a778cb569190a35050565b6040516370a0823160e01b81523360048201527360b9262456de011f7d15a54cdd8c48baaa8b022f906370a0823190602401602060405180830381865afa15801561045b573d5f803e3d5ffd5b505050506040513d601f19601f8201168201806040525081019061047f919061084c565b5f0361049e57604051637508bc2760e11b815260040160405180910390fd5b60408051608081018252841515808252602080830186815283850186815260016060808701828152335f8181528088528a90209851895490151560ff19918216178a55955193890193909355925160028801559151600390960180549615159690931695909517909155845192835290820186905292810184905290917f02a04e3a779f5d2264e6404f00025a311a0a53bb7473d35af155a7d32db0a8b2910160405180910390a2505050565b6040516370a0823160e01b81523360048201527360b9262456de011f7d15a54cdd8c48baaa8b022f906370a0823190602401602060405180830381865afa158015610598573d5f803e3d5ffd5b505050506040513d601f19601f820116820180604052508101906105bc919061084c565b5f036105db57604051637508bc2760e11b815260040160405180910390fd5b335f908152600160205260408120805490915b8181101561074257836001600160a01b031683828154811061061257610612610863565b5f918252602090912001546001600160a01b03160361073057805b6106386001846108a3565b8110156106c2578361064b8260016108bc565b8154811061065b5761065b610863565b905f5260205f20015f9054906101000a90046001600160a01b031684828154811061068857610688610863565b5f91825260209091200180546001600160a01b0319166001600160a01b0392909216919091179055806106ba8161088b565b91505061062d565b50828054806106d3576106d36108cf565b5f8281526020812082015f1990810180546001600160a01b03191690559091019091556040516001600160a01b0386169133917f4a507c68f41f10ba799ea2a17f95095a33aa0ba5e1e02235a2f07e403aadfb6d9190a350505050565b8061073a8161088b565b9150506105ee565b50604051630332960b60e01b81526001600160a01b0384166004820152602401610394565b80356001600160a01b038116811461077d575f80fd5b919050565b5f60208284031215610792575f80fd5b61079b82610767565b9392505050565b602080825282518282018190525f9190848201906040850190845b818110156107e25783516001600160a01b0316835292840192918401916001016107bd565b50909695505050505050565b5f80604083850312156107ff575f80fd5b61080883610767565b946020939093013593505050565b5f805f60608486031215610828575f80fd5b83358015158114610837575f80fd5b95602085013595506040909401359392505050565b5f6020828403121561085c575f80fd5b5051919050565b634e487b7160e01b5f52603260045260245ffd5b634e487b7160e01b5f52601160045260245ffd5b5f6001820161089c5761089c610877565b5060010190565b818103818111156108b6576108b6610877565b92915050565b808201808211156108b6576108b6610877565b634e487b7160e01b5f52603160045260245ffdfea2646970667358221220db015b6824ab537ab436d20a9e35a2a59ab0d717219c95f0a0c2b8e99f37da2264736f6c63430008140033";
+var ABI = [
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "token",
+          "type": "address"
+        }
+      ],
+      "name": "DuplicateWatch",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "NotAgentIdHolder",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "token",
+          "type": "address"
+        }
+      ],
+      "name": "WatchNotFound",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "WatchlistFull",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "ZeroAddress",
+      "type": "error"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "user",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "bool",
+          "name": "freeOnly",
+          "type": "bool"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "maxFeeUsdCents",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "chainsMask",
+          "type": "uint256"
+        }
+      ],
+      "name": "CriteriaSet",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "user",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "token",
+          "type": "address"
+        }
+      ],
+      "name": "WatchAdded",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "user",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "token",
+          "type": "address"
+        }
+      ],
+      "name": "WatchRemoved",
+      "type": "event"
+    },
+    {
+      "inputs": [],
+      "name": "AGENT_ID_REGISTRY",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "MAX_WATCHLIST",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "token",
+          "type": "address"
+        }
+      ],
+      "name": "addWatch",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "name": "criteria",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "freeOnly",
+          "type": "bool"
+        },
+        {
+          "internalType": "uint256",
+          "name": "maxFeeUsdCents",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "chainsMask",
+          "type": "uint256"
+        },
+        {
+          "internalType": "bool",
+          "name": "active",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "user",
+          "type": "address"
+        }
+      ],
+      "name": "getWatchlist",
+      "outputs": [
+        {
+          "internalType": "address[]",
+          "name": "",
+          "type": "address[]"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "token",
+          "type": "address"
+        }
+      ],
+      "name": "removeWatch",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bool",
+          "name": "freeOnly",
+          "type": "bool"
+        },
+        {
+          "internalType": "uint256",
+          "name": "maxFeeUsdCents",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "chainsMask",
+          "type": "uint256"
+        }
+      ],
+      "name": "setCriteria",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        },
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "name": "watchlist",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    }
+  ];
+
+var TARGET_CHAIN_ID = 97;
+var TARGET_CHAIN_HEX = "0x61";
+var EXPLORER = "https://testnet.bscscan.com";
+
+/* ===== Song ngữ Việt / Anh — tự nhận diện ngôn ngữ trình duyệt, đổi được bằng nút trên đầu trang ===== */
+var I18N = {
+  vi: {
+    docTitle: "Deploy RadarRegistry — BSC Testnet",
+    sub: "Triển khai contract RadarRegistry lên BSC Testnet chỉ với 2 nút bấm — không cần Remix, không cần đặt tên file, không cần copy-paste code. Bytecode đã biên dịch sẵn được nhúng nguyên văn trong trang này.",
+    noWalletTitle: "Chưa thấy ví MetaMask.",
+    noWalletBody: "Trang này cần mở <strong>trong trình duyệt của app MetaMask</strong> mới thấy ví để ký giao dịch deploy. Đừng mở bằng Chrome — hãy dùng link ngắn dưới đây:",
+    shortLinkLabel: "Link ngắn của trang này",
+    openStep1: "Mở app MetaMask trên điện thoại.",
+    openStep2: "Bấm tab <strong>Trình duyệt (Browser)</strong> ở thanh dưới cùng.",
+    openStep3: "Gõ link ngắn <strong>https://tinyurl.com/2dd9f5oc</strong> vào thanh địa chỉ rồi mở.",
+    openStep4: "Khi trang này mở trong MetaMask, bấm <strong>Kết nối ví</strong> rồi bấm <strong>Deploy</strong>.",
+    step1Title: "Kết nối ví",
+    step1Desc: "Kết nối ví MetaMask của bạn. Trang chỉ đọc địa chỉ, mạng và số dư — không tự gửi giao dịch nào khi chưa có bạn bấm Deploy.",
+    btnConnect: "Kết nối ví MetaMask",
+    btnConnectAgain: "Đã kết nối — bấm để kết nối lại",
+    wAddrLabel: "Địa chỉ ví",
+    wNetLabel: "Mạng đang dùng",
+    wNetStatusLabel: "Trạng thái mạng",
+    wBalLabel: "Số dư",
+    badgeWait: "Chưa kiểm tra",
+    badgeOk: "Đúng BSC Testnet ✓",
+    badgeBad: "Sai mạng — đã chặn Deploy",
+    wrongNetTitle: "Sai mạng — chưa deploy được.",
+    wrongNetBody: "Ví của bạn đang ở mạng khác. Trang này <strong>chỉ deploy lên BSC Testnet (chain 97)</strong> và sẽ chặn nút Deploy cho đến khi bạn chuyển đúng mạng.",
+    btnSwitch: "Chuyển sang BSC Testnet",
+    step2Title: "Deploy contract",
+    step2Desc: "Bấm Deploy, sau đó xác nhận trong ví MetaMask. Contract được tạo từ đúng bytecode gốc bên dưới, không chỉnh sửa.",
+    gGasLabel: "Gas ước tính",
+    gPriceLabel: "Giá gas",
+    gFeeLabel: "Phí deploy ước tính",
+    btnDeploy: "Deploy RadarRegistry",
+    btnDeploying: "Đang deploy…",
+    resultTitle: "Deploy thành công",
+    rAddrLabel: "Địa chỉ contract",
+    rTxLabel: "Mã giao dịch",
+    rGasLabel: "Gas đã dùng",
+    copy: "Sao chép",
+    copied: "Đã chép ✓",
+    linkAddr: "Xem contract trên BscScan",
+    linkTx: "Xem giao dịch trên BscScan",
+    resultNote: "Gửi lại địa chỉ contract ở trên cho Muse để ghi vào hồ sơ dự án Web3 Radar.",
+    infoTitle: "Thông tin contract đã nhúng",
+    infoName: "Tên contract",
+    infoCompiler: "Trình biên dịch",
+    infoLen: "Độ dài bytecode",
+    infoLenVal: "4.716 ký tự hex",
+    infoHash: "Keccak256 của bytecode",
+    infoNet: "Mạng đích",
+    infoNetVal: "BSC Testnet (chain 97) — chỉ testnet",
+    howTitle: "Cách dùng",
+    how1: "Mở app MetaMask → bấm tab Trình duyệt (Browser) → gõ link ngắn https://tinyurl.com/2dd9f5oc vào thanh địa chỉ để mở trang này.",
+    how2: "Bấm <strong>Kết nối ví</strong>, chọn đúng ví có 0,3 tBNB.",
+    how3: "Nếu báo sai mạng, bấm <strong>Chuyển sang BSC Testnet</strong>.",
+    how4: "Bấm <strong>Deploy RadarRegistry</strong> và xác nhận trong ví. Đợi vài giây là xong.",
+    foot: "Trang này chỉ deploy lên BSC Testnet bằng tBNB thử nghiệm — không tốn tiền thật, không đụng tới mainnet.",
+    chainUnknown: "Mạng lạ (chain {id})",
+    errUnknown: "Đã xảy ra lỗi không rõ.",
+    errRejected: "Bạn đã huỷ xác nhận trong ví. Bấm Deploy lại khi sẵn sàng.",
+    statusInsufficient: "Số dư tBNB không đủ trả phí deploy (cần khoảng {fee}). Nạp thêm tBNB testnet rồi thử lại.",
+    statusGasFail: "Chưa ước tính được phí gas: {err}",
+    statusRefreshFail: "Không đọc được trạng thái ví: {err}",
+    statusConnecting: "Đang kết nối ví…",
+    statusConnectFail: "Kết nối ví thất bại: {err}",
+    statusSwitchFail: "Chuyển mạng thất bại: {err}",
+    statusSending: "Đang gửi giao dịch deploy — hãy xác nhận trong ví MetaMask…",
+    statusWaiting: "Đã gửi giao dịch {hash} — đang chờ mạng xác nhận…",
+    statusReverted: "Giao dịch deploy đã lên chuỗi nhưng bị lỗi (revert). Kiểm tra giao dịch trên BscScan để xem chi tiết.",
+    statusSuccess: "Deploy thành công! Contract RadarRegistry đã lên BSC Testnet.",
+    statusDeployFail: "Deploy thất bại: {err}"
+  },
+  en: {
+    docTitle: "Deploy RadarRegistry — BSC Testnet",
+    sub: "Deploy the RadarRegistry contract to BSC Testnet with just two taps — no Remix, no file naming, no copy-pasting code. The pre-compiled bytecode is embedded verbatim in this page.",
+    noWalletTitle: "No MetaMask wallet found.",
+    noWalletBody: "This page must be opened <strong>in the MetaMask app's browser</strong> for your wallet to be detected and sign the deploy transaction. Don't open it in Chrome — use the short link below:",
+    shortLinkLabel: "Short link to this page",
+    openStep1: "Open the MetaMask app on your phone.",
+    openStep2: "Tap the <strong>Browser</strong> tab at the bottom.",
+    openStep3: "Type the short link <strong>https://tinyurl.com/2dd9f5oc</strong> into the address bar and open it.",
+    openStep4: "Once this page opens inside MetaMask, tap <strong>Connect wallet</strong>, then tap <strong>Deploy</strong>.",
+    step1Title: "Connect wallet",
+    step1Desc: "Connect your MetaMask wallet. The page only reads your address, network and balance — it never sends a transaction until you tap Deploy.",
+    btnConnect: "Connect MetaMask wallet",
+    btnConnectAgain: "Connected — tap to reconnect",
+    wAddrLabel: "Wallet address",
+    wNetLabel: "Current network",
+    wNetStatusLabel: "Network status",
+    wBalLabel: "Balance",
+    badgeWait: "Not checked yet",
+    badgeOk: "On BSC Testnet ✓",
+    badgeBad: "Wrong network — Deploy blocked",
+    wrongNetTitle: "Wrong network — cannot deploy yet.",
+    wrongNetBody: "Your wallet is on a different network. This page <strong>only deploys to BSC Testnet (chain 97)</strong> and blocks the Deploy button until you switch to the right network.",
+    btnSwitch: "Switch to BSC Testnet",
+    step2Title: "Deploy contract",
+    step2Desc: "Tap Deploy, then confirm in MetaMask. The contract is created from the exact original bytecode below, unmodified.",
+    gGasLabel: "Estimated gas",
+    gPriceLabel: "Gas price",
+    gFeeLabel: "Estimated deploy fee",
+    btnDeploy: "Deploy RadarRegistry",
+    btnDeploying: "Deploying…",
+    resultTitle: "Deploy successful",
+    rAddrLabel: "Contract address",
+    rTxLabel: "Transaction hash",
+    rGasLabel: "Gas used",
+    copy: "Copy",
+    copied: "Copied ✓",
+    linkAddr: "View contract on BscScan",
+    linkTx: "View transaction on BscScan",
+    resultNote: "Send the contract address above back to Muse so it can be recorded in the Web3 Radar project file.",
+    infoTitle: "Embedded contract info",
+    infoName: "Contract name",
+    infoCompiler: "Compiler",
+    infoLen: "Bytecode length",
+    infoLenVal: "4,716 hex characters",
+    infoHash: "Bytecode Keccak256",
+    infoNet: "Target network",
+    infoNetVal: "BSC Testnet (chain 97) — testnet only",
+    howTitle: "How to use",
+    how1: "Open the MetaMask app → tap the Browser tab → type the short link https://tinyurl.com/2dd9f5oc into the address bar to open this page.",
+    how2: "Tap <strong>Connect wallet</strong> and pick the wallet holding 0.3 tBNB.",
+    how3: "If it reports the wrong network, tap <strong>Switch to BSC Testnet</strong>.",
+    how4: "Tap <strong>Deploy RadarRegistry</strong> and confirm in your wallet. Wait a few seconds — done.",
+    foot: "This page only deploys to BSC Testnet using test tBNB — no real money, no mainnet.",
+    chainUnknown: "Unknown network (chain {id})",
+    errUnknown: "An unknown error occurred.",
+    errRejected: "You cancelled the confirmation in your wallet. Tap Deploy again when ready.",
+    statusInsufficient: "Not enough tBNB to cover the deploy fee (needs about {fee}). Top up with testnet tBNB and try again.",
+    statusGasFail: "Could not estimate the gas fee: {err}",
+    statusRefreshFail: "Could not read wallet state: {err}",
+    statusConnecting: "Connecting wallet…",
+    statusConnectFail: "Wallet connection failed: {err}",
+    statusSwitchFail: "Network switch failed: {err}",
+    statusSending: "Sending the deploy transaction — please confirm in MetaMask…",
+    statusWaiting: "Transaction {hash} sent — waiting for network confirmation…",
+    statusReverted: "The deploy transaction was mined but reverted. Check the transaction on BscScan for details.",
+    statusSuccess: "Deploy successful! The RadarRegistry contract is live on BSC Testnet.",
+    statusDeployFail: "Deploy failed: {err}"
+  }
+};
+var lang = (function(){
+  var nav = (navigator.language || "vi").toLowerCase();
+  return nav.indexOf("vi") === 0 ? "vi" : "en";
+})();
+function t(key, vars){
+  var s = (I18N[lang] && I18N[lang][key]) || I18N.vi[key] || key;
+  if (vars) for (var k in vars) s = s.split("{" + k + "}").join(String(vars[k]));
+  return s;
+}
+function localeTag(){ return lang === "vi" ? "vi-VN" : "en-US"; }
+
+var state = {
+  account: null,
+  chainId: null,
+  balanceWei: null,
+  estGas: null,
+  gasPriceWei: null,
+  deploying: false,
+  lastStatus: null
+};
+
+function $(id){ return document.getElementById(id); }
+/* Phát hiện ví: MetaMask trong app đôi khi inject window.ethereum MUỘN (sau khi
+   trang đã tải) hoặc chỉ công bố ví qua EIP-6963. Vì vậy không chốt kết quả ở
+   lần kiểm tra đầu — provider() luôn tra lại, và nút Kết nối ví gọi lại
+   requestProviders() rồi chờ thêm trước khi kết luận "không thấy ví". */
+var announcedProvider = null;
+if (typeof window !== "undefined" && window.addEventListener){
+  window.addEventListener("eip6963:announceProvider", function(event){
+    try {
+      var detail = event && event.detail;
+      if (detail && detail.provider){
+        var nm = (detail.info && detail.info.name) || "";
+        if (/metamask/i.test(nm) || !announcedProvider) announcedProvider = detail.provider;
+      }
+    } catch (e) {}
+  });
+}
+function requestProviders(){
+  try { window.dispatchEvent(new Event("eip6963:requestProvider")); } catch (e) {}
+}
+function detectProvider(){
+  if (typeof window === "undefined") return null;
+  var eth = window.ethereum || null;
+  if (eth && eth.providers && eth.providers.length){
+    for (var i = 0; i < eth.providers.length; i++){
+      if (eth.providers[i] && eth.providers[i].isMetaMask) return eth.providers[i];
+    }
+    eth = eth.providers[0];
+  }
+  if (eth) return eth;
+  return announcedProvider;
+}
+function provider(){ return detectProvider(); }
+function rpc(method, params){
+  return provider().request({ method: method, params: params || [] });
+}
+function hexToBigInt(h){ return BigInt(h); }
+function formatBNB(wei){
+  if (wei === null || wei === undefined) return "—";
+  var whole = wei / 1000000000000000000n;
+  var frac = wei % 1000000000000000000n;
+  var fracStr = frac.toString().padStart(18, "0").replace(/0+$/, "");
+  if (fracStr.length > 6) fracStr = fracStr.slice(0, 6);
+  return whole.toString() + (fracStr ? "." + fracStr : "") + " tBNB";
+}
+function shortAddr(a){ return a ? a.slice(0, 6) + "…" + a.slice(-4) : "—"; }
+function chainName(id){
+  var names = { 1:"Ethereum Mainnet", 56:"BNB Smart Chain (mainnet)", 97:"BSC Testnet", 137:"Polygon", 42161:"Arbitrum One", 5:"Goerli", 11155111:"Sepolia" };
+  return names[id] ? names[id] + " (chain " + id + ")" : t("chainUnknown", { id: id });
+}
+function renderStatus(){
+  var el = $("status");
+  var st = state.lastStatus;
+  var msg = st ? t(st.key, st.vars) : "";
+  el.textContent = msg;
+  el.className = "status" + (msg ? " show" : "") + (st && st.kind ? " " + st.kind : "");
+}
+function setStatus(key, kind, vars){
+  state.lastStatus = key ? { key: key, kind: kind || "", vars: vars || null } : null;
+  renderStatus();
+}
+function errText(e){
+  if (!e) return t("errUnknown");
+  if (e.code === 4001) return t("errRejected");
+  return e.message ? String(e.message) : String(e);
+}
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.title = t("docTitle");
+  var nodes = document.querySelectorAll("[data-i18n]");
+  for (var i = 0; i < nodes.length; i++) nodes[i].textContent = t(nodes[i].getAttribute("data-i18n"));
+  var htmlNodes = document.querySelectorAll("[data-i18n-html]");
+  for (var j = 0; j < htmlNodes.length; j++) htmlNodes[j].innerHTML = t(htmlNodes[j].getAttribute("data-i18n-html"));
+  $("infoLenVal").textContent = t("infoLenVal");
+  $("langVi").setAttribute("aria-pressed", lang === "vi" ? "true" : "false");
+  $("langEn").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+  $("btnDeployText").textContent = state.deploying ? t("btnDeploying") : t("btnDeploy");
+  renderWallet(); renderGas(); renderStatus();
+}
+function setLang(l){
+  if (l !== "vi" && l !== "en") return;
+  lang = l;
+  applyLang();
+}
+
+function updateDeployButton(){
+  var btn = $("btnDeploy");
+  var ok = !!state.account && state.chainId === TARGET_CHAIN_ID && !state.deploying;
+  if (ok && state.estGas !== null && state.balanceWei !== null && state.gasPriceWei !== null){
+    if (state.balanceWei < state.estGas * state.gasPriceWei) ok = false;
+  }
+  btn.disabled = !ok;
+}
+
+function renderWallet(){
+  var has = !!state.account;
+  $("walletInfo").classList.toggle("hidden", !has);
+  $("btnConnect").textContent = has ? t("btnConnectAgain") : t("btnConnect");
+  if (!has) return;
+  $("wAddr").textContent = state.account;
+  $("wNet").textContent = state.chainId === null ? "—" : chainName(state.chainId);
+  var badge = $("wNetBadge");
+  if (state.chainId === TARGET_CHAIN_ID){
+    badge.textContent = t("badgeOk");
+    badge.className = "badge badge-ok";
+  } else if (state.chainId === null){
+    badge.textContent = t("badgeWait");
+    badge.className = "badge badge-wait";
+  } else {
+    badge.textContent = t("badgeBad");
+    badge.className = "badge badge-bad";
+  }
+  $("wrongNet").classList.toggle("show", state.chainId !== null && state.chainId !== TARGET_CHAIN_ID);
+  $("wBal").textContent = state.balanceWei === null ? "—" : formatBNB(state.balanceWei);
+}
+
+function renderGas(){
+  if (state.estGas === null){ $("gGas").textContent = "—"; }
+  else { $("gGas").textContent = state.estGas.toLocaleString(localeTag()) + " gas"; }
+  if (state.gasPriceWei === null){ $("gPrice").textContent = "—"; }
+  else {
+    var gwei = Number(state.gasPriceWei) / 1e9;
+    $("gPrice").textContent = (Math.round(gwei * 100) / 100).toLocaleString(localeTag()) + " Gwei";
+  }
+  if (state.estGas !== null && state.gasPriceWei !== null){
+    $("gFee").textContent = "≈ " + formatBNB(state.estGas * state.gasPriceWei);
+  } else { $("gFee").textContent = "—"; }
+}
+
+function estimateGas(){
+  state.estGas = null; state.gasPriceWei = null; renderGas(); updateDeployButton();
+  if (!state.account || state.chainId !== TARGET_CHAIN_ID) return Promise.resolve();
+  return Promise.all([
+    rpc("eth_estimateGas", [{ from: state.account, data: BYTECODE }]),
+    rpc("eth_gasPrice", [])
+  ]).then(function(res){
+    state.estGas = hexToBigInt(res[0]);
+    state.gasPriceWei = hexToBigInt(res[1]);
+    renderGas(); updateDeployButton();
+    if (state.balanceWei !== null && state.balanceWei < state.estGas * state.gasPriceWei){
+      setStatus("statusInsufficient", "err", { fee: formatBNB(state.estGas * state.gasPriceWei) });
+    }
+  }).catch(function(e){
+    setStatus("statusGasFail", "err", { err: errText(e) });
+  });
+}
+
+function refresh(){
+  if (!provider() || !state.account) return Promise.resolve();
+  return Promise.all([ rpc("eth_chainId", []), rpc("eth_getBalance", [state.account, "latest"]) ])
+    .then(function(res){
+      state.chainId = parseInt(res[0], 16);
+      state.balanceWei = hexToBigInt(res[1]);
+      renderWallet();
+      return estimateGas();
+    })
+    .catch(function(e){ setStatus("statusRefreshFail", "err", { err: errText(e) }); });
+}
+
+function connect(){
+  /* Kiểm tra lại ví ngay tại thời điểm bấm — không dựa vào kết quả lúc tải trang.
+     Nếu chưa thấy, yêu cầu các ví tự công bố (EIP-6963) và chờ tối đa ~1,5 giây
+     cho provider xuất hiện (MetaMask inject muộn) rồi mới báo "không thấy ví". */
+  if (!provider()){
+    requestProviders();
+    setStatus("statusConnecting");
+    var tries = 0;
+    var timer = setInterval(function(){
+      tries++;
+      if (provider() || tries >= 10){
+        clearInterval(timer);
+        if (!provider()){
+          setStatus(null);
+          $("noWallet").classList.add("show");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+        watchProvider();
+        doConnect();
+      }
+    }, 150);
+    return;
+  }
+  doConnect();
+}
+
+function doConnect(){
+  setStatus("statusConnecting");
+  rpc("eth_requestAccounts", [])
+    .then(function(accs){
+      state.account = accs && accs[0] ? accs[0] : null;
+      setStatus(null);
+      return refresh();
+    })
+    .catch(function(e){ setStatus("statusConnectFail", "err", { err: errText(e) }); });
+}
+
+function switchNetwork(){
+  if (!provider()) return;
+  rpc("wallet_switchEthereumChain", [{ chainId: TARGET_CHAIN_HEX }])
+    .catch(function(e){
+      if (e && e.code === 4902){
+        return rpc("wallet_addEthereumChain", [{
+          chainId: TARGET_CHAIN_HEX,
+          chainName: "BNB Smart Chain Testnet",
+          nativeCurrency: { name: "tBNB", symbol: "tBNB", decimals: 18 },
+          rpcUrls: ["https://data-seed-prebsc-1-s1.binance.org:8545/"],
+          blockExplorerUrls: [EXPLORER]
+        }]);
+      }
+      throw e;
+    })
+    .then(function(){ return refresh(); })
+    .catch(function(e){ setStatus("statusSwitchFail", "err", { err: errText(e) }); });
+}
+
+function waitReceipt(hash){
+  return rpc("eth_getTransactionReceipt", [hash]).then(function(r){
+    if (r) return r;
+    return new Promise(function(res){ setTimeout(res, 2500); }).then(function(){ return waitReceipt(hash); });
+  });
+}
+
+function deploy(){
+  if (!state.account || state.chainId !== TARGET_CHAIN_ID || state.deploying) return;
+  state.deploying = true;
+  $("btnDeploy").classList.add("busy");
+  $("btnDeployText").textContent = t("btnDeploying");
+  updateDeployButton();
+  setStatus("statusSending");
+  var txParams = { from: state.account, data: BYTECODE };
+  if (state.estGas !== null) txParams.gas = "0x" + state.estGas.toString(16);
+  rpc("eth_sendTransaction", [txParams])
+    .then(function(hash){
+      setStatus("statusWaiting", "", { hash: hash });
+      return waitReceipt(hash).then(function(receipt){ return { hash: hash, receipt: receipt }; });
+    })
+    .then(function(out){
+      var receipt = out.receipt;
+      if (receipt.status === "0x0"){
+        setStatus("statusReverted", "err");
+        return;
+      }
+      var addr = receipt.contractAddress;
+      $("rAddr").textContent = addr;
+      $("rTx").textContent = out.hash;
+      $("rGas").textContent = hexToBigInt(receipt.gasUsed).toLocaleString(localeTag()) + " gas";
+      $("rLinkAddr").href = EXPLORER + "/address/" + addr;
+      $("rLinkTx").href = EXPLORER + "/tx/" + out.hash;
+      $("result").classList.add("show");
+      setStatus("statusSuccess", "ok");
+      $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+      return refresh();
+    })
+    .catch(function(e){ setStatus("statusDeployFail", "err", { err: errText(e) }); })
+    .finally(function(){
+      state.deploying = false;
+      $("btnDeploy").classList.remove("busy");
+      $("btnDeployText").textContent = t("btnDeploy");
+      updateDeployButton();
+    });
+}
+
+var providerWatched = false;
+function watchProvider(){
+  var eth = provider();
+  if (!eth || providerWatched) return;
+  providerWatched = true;
+  $("noWallet").classList.remove("show");
+  if (eth.on){
+    eth.on("accountsChanged", function(accs){
+      state.account = accs && accs[0] ? accs[0] : null;
+      renderWallet(); updateDeployButton(); refresh();
+    });
+    eth.on("chainChanged", function(){ refresh(); });
+  }
+  /* Nếu ví đã từng kết nối, hiển thị ngay mà không cần bấm lại */
+  rpc("eth_accounts", []).then(function(accs){
+    if (accs && accs[0]){ state.account = accs[0]; renderWallet(); return refresh(); }
+  }).catch(function(){});
+}
+
+document.addEventListener("DOMContentLoaded", function(){
+  $("btnConnect").addEventListener("click", connect);
+  $("btnSwitch").addEventListener("click", switchNetwork);
+  $("btnDeploy").addEventListener("click", deploy);
+  $("langVi").addEventListener("click", function(){ setLang("vi"); });
+  $("langEn").addEventListener("click", function(){ setLang("en"); });
+  var copyBtns = document.querySelectorAll("[data-copy]");
+  for (var i = 0; i < copyBtns.length; i++){
+    copyBtns[i].addEventListener("click", function(){
+      var btn = this;
+      var txt = $(btn.getAttribute("data-copy")).textContent;
+      function done(){ btn.textContent = t("copied"); setTimeout(function(){ btn.textContent = t("copy"); }, 1800); }
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(done).catch(done);
+      } else { done(); }
+    });
+  }
+  applyLang();
+  requestProviders();
+  if (!provider()) $("noWallet").classList.add("show");
+  watchProvider();
+  /* Ví có thể inject muộn sau khi trang tải — kiểm tra lại thêm vài lần.
+     Nút Kết nối ví KHÔNG bị khoá: mỗi lần bấm đều kiểm tra lại từ đầu. */
+  setTimeout(function(){ requestProviders(); watchProvider(); }, 800);
+  setTimeout(function(){ requestProviders(); watchProvider(); }, 2500);
+});
+</script>
+</body>
+</html>
