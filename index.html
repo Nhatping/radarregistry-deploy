@@ -158,6 +158,17 @@
   }
   .lang-switch button[aria-pressed="true"]{background:var(--gold);color:var(--btn-ink)}
   .head-row{display:flex;align-items:center;gap:12px}
+  .mode-switch{
+    display:flex;gap:4px;margin-top:16px;
+    background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:4px;
+  }
+  .mode-switch button{
+    appearance:none;border:0;cursor:pointer;background:transparent;color:var(--ink-2);
+    font-family:inherit;font-size:14.5px;font-weight:700;padding:10px 12px;border-radius:9px;
+    min-height:46px;flex:1;
+  }
+  .mode-switch button[aria-pressed="true"]{background:var(--gold);color:var(--btn-ink)}
+  .mode-switch button.mainnet[aria-pressed="true"]{background:var(--red);color:#fff}
 </style>
 </head>
 <body>
@@ -165,7 +176,7 @@
 
   <header>
     <div class="head-row">
-      <span class="kicker"><span class="dot"></span>BSC Testnet · Chain 97</span>
+      <span class="kicker"><span class="dot"></span><span id="kickerText">BSC Testnet · Chain 97</span></span>
       <div class="lang-switch" role="group" aria-label="Language / Ngôn ngữ">
         <button type="button" id="langVi" aria-pressed="true">Tiếng Việt</button>
         <button type="button" id="langEn" aria-pressed="false">English</button>
@@ -173,6 +184,14 @@
     </div>
     <h1>Deploy RadarRegistry</h1>
     <p class="sub" data-i18n="sub">Triển khai contract RadarRegistry lên BSC Testnet chỉ với 2 nút bấm — không cần Remix, không cần đặt tên file, không cần copy-paste code. Bytecode đã biên dịch sẵn được nhúng nguyên văn trong trang này.</p>
+    <div class="mode-switch" role="group" aria-label="Network mode / Chế độ mạng">
+      <button type="button" id="modeTestnet" aria-pressed="true">Testnet · Chain 97</button>
+      <button type="button" id="modeMainnet" class="mainnet" aria-pressed="false">Mainnet · Chain 56</button>
+    </div>
+    <div class="alert alert-red" id="mainnetWarn" role="alert">
+      <strong data-i18n="mainnetWarnTitle">Cảnh báo: MAINNET THẬT — tốn BNB thật.</strong>
+      <p style="margin-top:6px" data-i18n-html="mainnetWarnBody">Bạn đang ở chế độ <strong>BSC Mainnet (chain 56)</strong>. Deploy ở đây tạo contract thật trên mạng chính và <strong>trừ BNB thật</strong> trong ví của bạn — không phải tiền thử nghiệm. Hãy kiểm tra kỹ số dư và phí trước khi bấm Deploy.</p>
+    </div>
   </header>
 
   <!-- Cảnh báo khi không có ví -->
@@ -258,7 +277,7 @@
       <div class="row"><span class="k" data-i18n="infoCompiler">Trình biên dịch</span><span class="v plain">Solidity 0.8.20 · optimizer 200 runs</span></div>
       <div class="row"><span class="k" data-i18n="infoLen">Độ dài bytecode</span><span class="v" id="infoLenVal">4.716 ký tự hex</span></div>
       <div class="row"><span class="k" data-i18n="infoHash">Keccak256 của bytecode</span><span class="v mono">0xf58ce1b7eb364677d1d3e34e6dd8abdc4c84b2eab04332bb9b7a9d73edce7ba9</span></div>
-      <div class="row"><span class="k" data-i18n="infoNet">Mạng đích</span><span class="v plain" data-i18n="infoNetVal">BSC Testnet (chain 97) — chỉ testnet</span></div>
+      <div class="row"><span class="k" data-i18n="infoNet">Mạng đích</span><span class="v plain" id="infoNetVal">BSC Testnet (chain 97) — chỉ testnet</span></div>
     </div>
   </section>
 
@@ -266,13 +285,13 @@
     <h2 id="h-how" data-i18n="howTitle">Cách dùng</h2>
     <ol class="howto">
       <li data-i18n="how1">Mở app MetaMask → bấm tab Trình duyệt (Browser) → gõ link ngắn https://tinyurl.com/2dd9f5oc vào thanh địa chỉ để mở trang này.</li>
-      <li data-i18n-html="how2">Bấm <strong>Kết nối ví</strong>, chọn đúng ví có 0,3 tBNB.</li>
+      <li id="how2">Bấm <strong>Kết nối ví</strong>, chọn đúng ví có 0,3 tBNB.</li>
       <li data-i18n-html="how3">Nếu báo sai mạng, bấm <strong>Chuyển sang BSC Testnet</strong>.</li>
       <li data-i18n-html="how4">Bấm <strong>Deploy RadarRegistry</strong> và xác nhận trong ví. Đợi vài giây là xong.</li>
     </ol>
   </section>
 
-  <p class="foot" data-i18n="foot">Trang này chỉ deploy lên BSC Testnet bằng tBNB thử nghiệm — không tốn tiền thật, không đụng tới mainnet.</p>
+  <p class="foot" id="footText">Trang này chỉ deploy lên BSC Testnet bằng tBNB thử nghiệm — không tốn tiền thật, không đụng tới mainnet.</p>
 </div>
 
 <script>
@@ -541,15 +560,22 @@ var ABI = [
     }
   ];
 
-var TARGET_CHAIN_ID = 97;
-var TARGET_CHAIN_HEX = "0x61";
-var EXPLORER = "https://testnet.bscscan.com";
+/* Hai chế độ mạng: Testnet (chain 97, mặc định) và Mainnet (chain 56).
+   Bytecode/ABI dùng chung, không đổi theo chế độ. */
+var MODES = {
+  testnet: { chainId: 97, hex: "0x61", explorer: "https://testnet.bscscan.com", symbol: "tBNB", addName: "BNB Smart Chain Testnet", rpc: "https://data-seed-prebsc-1-s1.binance.org:8545/" },
+  mainnet: { chainId: 56, hex: "0x38", explorer: "https://bscscan.com", symbol: "BNB", addName: "BNB Smart Chain", rpc: "https://bsc-dataseed.binance.org/" }
+};
+var mode = "testnet";
+var TARGET_CHAIN_ID = MODES.testnet.chainId;
+var TARGET_CHAIN_HEX = MODES.testnet.hex;
+var EXPLORER = MODES.testnet.explorer;
 
 /* ===== Song ngữ Việt / Anh — tự nhận diện ngôn ngữ trình duyệt, đổi được bằng nút trên đầu trang ===== */
 var I18N = {
   vi: {
-    docTitle: "Deploy RadarRegistry — BSC Testnet",
-    sub: "Triển khai contract RadarRegistry lên BSC Testnet chỉ với 2 nút bấm — không cần Remix, không cần đặt tên file, không cần copy-paste code. Bytecode đã biên dịch sẵn được nhúng nguyên văn trong trang này.",
+    docTitle: "Deploy RadarRegistry — {netName}",
+    sub: "Triển khai contract RadarRegistry lên {netName} chỉ với 2 nút bấm — không cần Remix, không cần đặt tên file, không cần copy-paste code. Bytecode đã biên dịch sẵn được nhúng nguyên văn trong trang này.",
     noWalletTitle: "Chưa thấy ví MetaMask.",
     noWalletBody: "Trang này cần mở <strong>trong trình duyệt của app MetaMask</strong> mới thấy ví để ký giao dịch deploy. Đừng mở bằng Chrome — hãy dùng link ngắn dưới đây:",
     shortLinkLabel: "Link ngắn của trang này",
@@ -566,11 +592,13 @@ var I18N = {
     wNetStatusLabel: "Trạng thái mạng",
     wBalLabel: "Số dư",
     badgeWait: "Chưa kiểm tra",
-    badgeOk: "Đúng BSC Testnet ✓",
+    badgeOk: "Đúng {netName} ✓",
     badgeBad: "Sai mạng — đã chặn Deploy",
     wrongNetTitle: "Sai mạng — chưa deploy được.",
-    wrongNetBody: "Ví của bạn đang ở mạng khác. Trang này <strong>chỉ deploy lên BSC Testnet (chain 97)</strong> và sẽ chặn nút Deploy cho đến khi bạn chuyển đúng mạng.",
-    btnSwitch: "Chuyển sang BSC Testnet",
+    wrongNetBody: "Ví của bạn đang ở mạng khác. Ở chế độ này trang <strong>chỉ deploy lên {netName} (chain {chainId})</strong> và sẽ chặn nút Deploy cho đến khi bạn chuyển đúng mạng.",
+    btnSwitch: "Chuyển sang {netName}",
+    mainnetWarnTitle: "Cảnh báo: MAINNET THẬT — tốn BNB thật.",
+    mainnetWarnBody: "Bạn đang ở chế độ <strong>BSC Mainnet (chain 56)</strong>. Deploy ở đây tạo contract thật trên mạng chính và <strong>trừ BNB thật</strong> trong ví của bạn — không phải tiền thử nghiệm. Hãy kiểm tra kỹ số dư và phí trước khi bấm Deploy.",
     step2Title: "Deploy contract",
     step2Desc: "Bấm Deploy, sau đó xác nhận trong ví MetaMask. Contract được tạo từ đúng bytecode gốc bên dưới, không chỉnh sửa.",
     gGasLabel: "Gas ước tính",
@@ -594,17 +622,20 @@ var I18N = {
     infoLenVal: "4.716 ký tự hex",
     infoHash: "Keccak256 của bytecode",
     infoNet: "Mạng đích",
-    infoNetVal: "BSC Testnet (chain 97) — chỉ testnet",
+    infoNetTestnet: "BSC Testnet (chain 97) — chỉ testnet",
+    infoNetMainnet: "BSC Mainnet (chain 56) — mạng thật, BNB thật",
     howTitle: "Cách dùng",
     how1: "Mở app MetaMask → bấm tab Trình duyệt (Browser) → gõ link ngắn https://tinyurl.com/2dd9f5oc vào thanh địa chỉ để mở trang này.",
-    how2: "Bấm <strong>Kết nối ví</strong>, chọn đúng ví có 0,3 tBNB.",
-    how3: "Nếu báo sai mạng, bấm <strong>Chuyển sang BSC Testnet</strong>.",
+    how2Testnet: "Bấm <strong>Kết nối ví</strong>, chọn đúng ví có 0,3 tBNB.",
+    how2Mainnet: "Bấm <strong>Kết nối ví</strong>, chọn đúng ví có đủ BNB thật để trả phí deploy.",
+    how3: "Nếu báo sai mạng, bấm <strong>Chuyển sang {netName}</strong>.",
     how4: "Bấm <strong>Deploy RadarRegistry</strong> và xác nhận trong ví. Đợi vài giây là xong.",
-    foot: "Trang này chỉ deploy lên BSC Testnet bằng tBNB thử nghiệm — không tốn tiền thật, không đụng tới mainnet.",
+    footTestnet: "Trang này chỉ deploy lên BSC Testnet bằng tBNB thử nghiệm — không tốn tiền thật, không đụng tới mainnet.",
+    footMainnet: "Chế độ Mainnet: deploy lên BSC Mainnet (chain 56) bằng BNB thật. Muốn thử nghiệm miễn phí, hãy chuyển về chế độ Testnet.",
     chainUnknown: "Mạng lạ (chain {id})",
     errUnknown: "Đã xảy ra lỗi không rõ.",
     errRejected: "Bạn đã huỷ xác nhận trong ví. Bấm Deploy lại khi sẵn sàng.",
-    statusInsufficient: "Số dư tBNB không đủ trả phí deploy (cần khoảng {fee}). Nạp thêm tBNB testnet rồi thử lại.",
+    statusInsufficient: "Số dư {sym} không đủ trả phí deploy (cần khoảng {fee}). Nạp thêm {sym} rồi thử lại.",
     statusGasFail: "Chưa ước tính được phí gas: {err}",
     statusRefreshFail: "Không đọc được trạng thái ví: {err}",
     statusConnecting: "Đang kết nối ví…",
@@ -613,12 +644,12 @@ var I18N = {
     statusSending: "Đang gửi giao dịch deploy — hãy xác nhận trong ví MetaMask…",
     statusWaiting: "Đã gửi giao dịch {hash} — đang chờ mạng xác nhận…",
     statusReverted: "Giao dịch deploy đã lên chuỗi nhưng bị lỗi (revert). Kiểm tra giao dịch trên BscScan để xem chi tiết.",
-    statusSuccess: "Deploy thành công! Contract RadarRegistry đã lên BSC Testnet.",
+    statusSuccess: "Deploy thành công! Contract RadarRegistry đã lên {netName}.",
     statusDeployFail: "Deploy thất bại: {err}"
   },
   en: {
-    docTitle: "Deploy RadarRegistry — BSC Testnet",
-    sub: "Deploy the RadarRegistry contract to BSC Testnet with just two taps — no Remix, no file naming, no copy-pasting code. The pre-compiled bytecode is embedded verbatim in this page.",
+    docTitle: "Deploy RadarRegistry — {netName}",
+    sub: "Deploy the RadarRegistry contract to {netName} with just two taps — no Remix, no file naming, no copy-pasting code. The pre-compiled bytecode is embedded verbatim in this page.",
     noWalletTitle: "No MetaMask wallet found.",
     noWalletBody: "This page must be opened <strong>in the MetaMask app's browser</strong> for your wallet to be detected and sign the deploy transaction. Don't open it in Chrome — use the short link below:",
     shortLinkLabel: "Short link to this page",
@@ -635,11 +666,13 @@ var I18N = {
     wNetStatusLabel: "Network status",
     wBalLabel: "Balance",
     badgeWait: "Not checked yet",
-    badgeOk: "On BSC Testnet ✓",
+    badgeOk: "On {netName} ✓",
     badgeBad: "Wrong network — Deploy blocked",
     wrongNetTitle: "Wrong network — cannot deploy yet.",
-    wrongNetBody: "Your wallet is on a different network. This page <strong>only deploys to BSC Testnet (chain 97)</strong> and blocks the Deploy button until you switch to the right network.",
-    btnSwitch: "Switch to BSC Testnet",
+    wrongNetBody: "Your wallet is on a different network. In this mode the page <strong>only deploys to {netName} (chain {chainId})</strong> and blocks the Deploy button until you switch to the right network.",
+    btnSwitch: "Switch to {netName}",
+    mainnetWarnTitle: "Warning: REAL MAINNET — spends real BNB.",
+    mainnetWarnBody: "You are in <strong>BSC Mainnet (chain 56)</strong> mode. Deploying here creates a real contract on the live network and <strong>spends real BNB</strong> from your wallet — not test funds. Double-check your balance and the fee before you tap Deploy.",
     step2Title: "Deploy contract",
     step2Desc: "Tap Deploy, then confirm in MetaMask. The contract is created from the exact original bytecode below, unmodified.",
     gGasLabel: "Estimated gas",
@@ -663,17 +696,20 @@ var I18N = {
     infoLenVal: "4,716 hex characters",
     infoHash: "Bytecode Keccak256",
     infoNet: "Target network",
-    infoNetVal: "BSC Testnet (chain 97) — testnet only",
+    infoNetTestnet: "BSC Testnet (chain 97) — testnet only",
+    infoNetMainnet: "BSC Mainnet (chain 56) — live network, real BNB",
     howTitle: "How to use",
     how1: "Open the MetaMask app → tap the Browser tab → type the short link https://tinyurl.com/2dd9f5oc into the address bar to open this page.",
-    how2: "Tap <strong>Connect wallet</strong> and pick the wallet holding 0.3 tBNB.",
-    how3: "If it reports the wrong network, tap <strong>Switch to BSC Testnet</strong>.",
+    how2Testnet: "Tap <strong>Connect wallet</strong> and pick the wallet holding 0.3 tBNB.",
+    how2Mainnet: "Tap <strong>Connect wallet</strong> and pick the wallet holding enough real BNB to cover the deploy fee.",
+    how3: "If it reports the wrong network, tap <strong>Switch to {netName}</strong>.",
     how4: "Tap <strong>Deploy RadarRegistry</strong> and confirm in your wallet. Wait a few seconds — done.",
-    foot: "This page only deploys to BSC Testnet using test tBNB — no real money, no mainnet.",
+    footTestnet: "This page only deploys to BSC Testnet using test tBNB — no real money, no mainnet.",
+    footMainnet: "Mainnet mode: deploys to BSC Mainnet (chain 56) using real BNB. To experiment for free, switch back to Testnet mode.",
     chainUnknown: "Unknown network (chain {id})",
     errUnknown: "An unknown error occurred.",
     errRejected: "You cancelled the confirmation in your wallet. Tap Deploy again when ready.",
-    statusInsufficient: "Not enough tBNB to cover the deploy fee (needs about {fee}). Top up with testnet tBNB and try again.",
+    statusInsufficient: "Not enough {sym} to cover the deploy fee (needs about {fee}). Top up with {sym} and try again.",
     statusGasFail: "Could not estimate the gas fee: {err}",
     statusRefreshFail: "Could not read wallet state: {err}",
     statusConnecting: "Connecting wallet…",
@@ -682,7 +718,7 @@ var I18N = {
     statusSending: "Sending the deploy transaction — please confirm in MetaMask…",
     statusWaiting: "Transaction {hash} sent — waiting for network confirmation…",
     statusReverted: "The deploy transaction was mined but reverted. Check the transaction on BscScan for details.",
-    statusSuccess: "Deploy successful! The RadarRegistry contract is live on BSC Testnet.",
+    statusSuccess: "Deploy successful! The RadarRegistry contract is live on {netName}.",
     statusDeployFail: "Deploy failed: {err}"
   }
 };
@@ -692,7 +728,13 @@ var lang = (function(){
 })();
 function t(key, vars){
   var s = (I18N[lang] && I18N[lang][key]) || I18N.vi[key] || key;
-  if (vars) for (var k in vars) s = s.split("{" + k + "}").join(String(vars[k]));
+  var merged = {
+    netName: mode === "mainnet" ? "BSC Mainnet" : "BSC Testnet",
+    chainId: MODES[mode].chainId,
+    sym: MODES[mode].symbol
+  };
+  if (vars) for (var k in vars) merged[k] = vars[k];
+  for (var k2 in merged) s = s.split("{" + k2 + "}").join(String(merged[k2]));
   return s;
 }
 function localeTag(){ return lang === "vi" ? "vi-VN" : "en-US"; }
@@ -704,7 +746,8 @@ var state = {
   estGas: null,
   gasPriceWei: null,
   deploying: false,
-  lastStatus: null
+  lastStatus: null,
+  bnbUsd: null
 };
 
 function $(id){ return document.getElementById(id); }
@@ -750,7 +793,7 @@ function formatBNB(wei){
   var frac = wei % 1000000000000000000n;
   var fracStr = frac.toString().padStart(18, "0").replace(/0+$/, "");
   if (fracStr.length > 6) fracStr = fracStr.slice(0, 6);
-  return whole.toString() + (fracStr ? "." + fracStr : "") + " tBNB";
+  return whole.toString() + (fracStr ? "." + fracStr : "") + " " + MODES[mode].symbol;
 }
 function shortAddr(a){ return a ? a.slice(0, 6) + "…" + a.slice(-4) : "—"; }
 function chainName(id){
@@ -781,6 +824,13 @@ function applyLang(){
   var htmlNodes = document.querySelectorAll("[data-i18n-html]");
   for (var j = 0; j < htmlNodes.length; j++) htmlNodes[j].innerHTML = t(htmlNodes[j].getAttribute("data-i18n-html"));
   $("infoLenVal").textContent = t("infoLenVal");
+  $("infoNetVal").textContent = t(mode === "mainnet" ? "infoNetMainnet" : "infoNetTestnet");
+  $("footText").textContent = t(mode === "mainnet" ? "footMainnet" : "footTestnet");
+  $("how2").innerHTML = t(mode === "mainnet" ? "how2Mainnet" : "how2Testnet");
+  $("kickerText").textContent = mode === "mainnet" ? "BSC Mainnet · Chain 56" : "BSC Testnet · Chain 97";
+  $("modeTestnet").setAttribute("aria-pressed", mode === "testnet" ? "true" : "false");
+  $("modeMainnet").setAttribute("aria-pressed", mode === "mainnet" ? "true" : "false");
+  $("mainnetWarn").classList.toggle("show", mode === "mainnet");
   $("langVi").setAttribute("aria-pressed", lang === "vi" ? "true" : "false");
   $("langEn").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
   $("btnDeployText").textContent = state.deploying ? t("btnDeploying") : t("btnDeploy");
@@ -790,6 +840,34 @@ function setLang(l){
   if (l !== "vi" && l !== "en") return;
   lang = l;
   applyLang();
+}
+
+/* Giá BNB/USD để ước tính phí mainnet ra USD — chỉ để hiển thị, lấy từ API
+   công khai của Binance; lấy không được thì chỉ hiện phí bằng BNB. */
+function fetchBnbPrice(){
+  if (typeof fetch !== "function") return;
+  fetch("https://api.binance.com/api/v3/ticker/price?symbol=BNBUSDT")
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      var p = parseFloat(d && d.price);
+      if (p > 0){ state.bnbUsd = p; renderGas(); }
+    })
+    .catch(function(){});
+}
+
+function setMode(m){
+  if (m !== "testnet" && m !== "mainnet") return;
+  mode = m;
+  TARGET_CHAIN_ID = MODES[m].chainId;
+  TARGET_CHAIN_HEX = MODES[m].hex;
+  EXPLORER = MODES[m].explorer;
+  state.estGas = null;
+  state.gasPriceWei = null;
+  $("result").classList.remove("show");
+  setStatus(null);
+  if (m === "mainnet") fetchBnbPrice();
+  applyLang();
+  refresh();
 }
 
 function updateDeployButton(){
@@ -832,7 +910,13 @@ function renderGas(){
     $("gPrice").textContent = (Math.round(gwei * 100) / 100).toLocaleString(localeTag()) + " Gwei";
   }
   if (state.estGas !== null && state.gasPriceWei !== null){
-    $("gFee").textContent = "≈ " + formatBNB(state.estGas * state.gasPriceWei);
+    var feeWei = state.estGas * state.gasPriceWei;
+    var feeTxt = "≈ " + formatBNB(feeWei);
+    if (mode === "mainnet" && state.bnbUsd){
+      var usd = (Number(feeWei) / 1e18) * state.bnbUsd;
+      feeTxt += " (≈ $" + (usd >= 1 ? usd.toFixed(2) : usd.toFixed(3)) + ")";
+    }
+    $("gFee").textContent = feeTxt;
   } else { $("gFee").textContent = "—"; }
 }
 
@@ -909,11 +993,12 @@ function switchNetwork(){
   rpc("wallet_switchEthereumChain", [{ chainId: TARGET_CHAIN_HEX }])
     .catch(function(e){
       if (e && e.code === 4902){
+        var mc = MODES[mode];
         return rpc("wallet_addEthereumChain", [{
           chainId: TARGET_CHAIN_HEX,
-          chainName: "BNB Smart Chain Testnet",
-          nativeCurrency: { name: "tBNB", symbol: "tBNB", decimals: 18 },
-          rpcUrls: ["https://data-seed-prebsc-1-s1.binance.org:8545/"],
+          chainName: mc.addName,
+          nativeCurrency: { name: mc.symbol, symbol: mc.symbol, decimals: 18 },
+          rpcUrls: [mc.rpc],
           blockExplorerUrls: [EXPLORER]
         }]);
       }
@@ -995,6 +1080,8 @@ document.addEventListener("DOMContentLoaded", function(){
   $("btnDeploy").addEventListener("click", deploy);
   $("langVi").addEventListener("click", function(){ setLang("vi"); });
   $("langEn").addEventListener("click", function(){ setLang("en"); });
+  $("modeTestnet").addEventListener("click", function(){ setMode("testnet"); });
+  $("modeMainnet").addEventListener("click", function(){ setMode("mainnet"); });
   var copyBtns = document.querySelectorAll("[data-copy]");
   for (var i = 0; i < copyBtns.length; i++){
     copyBtns[i].addEventListener("click", function(){
